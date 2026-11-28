@@ -1,4 +1,4 @@
-// Package sealbook is a public notary on Gno.land.
+// Package sealbook2 is Sealbook, a public notary on Gno.land.
 //
 // Anyone can Record the sha256 fingerprint of a file (the file stays off
 // chain), and anyone can Attest a short claim about an address or a
@@ -7,14 +7,14 @@
 // with the caller and the block height, and gnoweb renders a verification page
 // per fingerprint, per issuer and per attestation.
 //
-// The rules live in the pure package gno.land/p/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook;
+// The rules live in the pure package gno.land/p/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook2;
 // this realm holds the state, the public entry points and Render.
-package sealbook
+package sealbook2
 
 import (
 	"chain/runtime"
 
-	sb "gno.land/p/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook"
+	sb "gno.land/p/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook2"
 )
 
 var book = sb.NewBook()
@@ -61,7 +61,7 @@ func Status(id int) string {
 	return a.Status()
 }
 
-// RecordCount returns how many addresses have recorded hash.
+// RecordCount returns how many addresses have recorded hash (O(1)).
 func RecordCount(hash string) int {
-	return len(book.RecordsOf(hash))
+	return book.CountRecordsOf(hash)
 }

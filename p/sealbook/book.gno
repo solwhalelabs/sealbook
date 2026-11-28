@@ -1,4 +1,4 @@
-// Package sealbook is the pure logic behind the Sealbook notary realm.
+// Package sealbook2 is the pure logic behind the Sealbook notary realm.
 //
 // A Book keeps two kinds of entries:
 //
@@ -11,13 +11,21 @@
 //
 // Book has no access to the chain: callers pass the caller address and the
 // block height in, which keeps everything deterministic and unit-testable.
-package sealbook
+//
+// Cost model: every write and lookup is O(log n) in avl trees. Per-subject and
+// per-issuer lists are avl trees too, so counts are O(1) and a page of results
+// is O(log n + page size), however long a list grows. Nothing ever scans a
+// whole list.
+package sealbook2
 
 import (
 	"strconv"
 
 	"gno.land/p/nt/avl/v0"
 )
+
+// MaxPage is the largest page size the list functions return.
+const MaxPage = 50
 
 // Record is one notarised hash.
 type Record struct {
@@ -48,22 +56,58 @@ func (a *Attestation) Status() string {
 	return "VALID"
 }
 
+// list is an append-only, id-ordered list stored as an avl tree
+// (padded id -> entry), so it can be counted and paged cheaply.
+type list struct {
+	t *avl.Tree
+}
+
+func newList() *list { return &list{t: avl.NewTree()} }
+
+func (l *list) add(id int, v any) { l.t.Set(key(id), v) }
+
+func (l *list) size() int {
+	if l == nil {
+		return 0
+	}
+	return l.t.Size()
+}
+
+// page returns up to limit entries starting at offset, oldest first.
+func (l *list) page(offset, limit int) []any {
+	if l == nil || offset < 0 || limit <= 0 {
+		return nil
+	}
+	if limit > MaxPage {
+		limit = MaxPage
+	}
+	var out []any
+	l.t.IterateByOffset(offset, limit, func(_ string, v any) bool {
+		out = append(out, v)
+		return false
+	})
+	return out
+}
+
+// index holds the lists attached to one subject (hash or address) or issuer.
+type index struct {
+	Records *list
+	Attests *list
+}
+
+func newIndex() *index { return &index{Records: newList(), Attests: newList()} }
+
 // Book is the notary's state. The zero value is not usable; call NewBook.
 type Book struct {
 	records   *avl.Tree // padded id -> *Record
 	attests   *avl.Tree // padded id -> *Attestation
 	seen      *avl.Tree // hash + "/" + caller -> record id
+	active    *avl.Tree // issuer + "|" + subject + "|" + claim -> attestation id (active only)
 	bySubject *avl.Tree // hash or address -> *index
 	byIssuer  *avl.Tree // address -> *index
 	lastRec   int
 	lastAtt   int
 	revoked   int
-}
-
-// index lists the record and attestation ids attached to one key.
-type index struct {
-	Records []int
-	Attests []int
 }
 
 // NewBook returns an empty Book.
@@ -72,6 +116,7 @@ func NewBook() *Book {
 		records:   avl.NewTree(),
 		attests:   avl.NewTree(),
 		seen:      avl.NewTree(),
+		active:    avl.NewTree(),
 		bySubject: avl.NewTree(),
 		byIssuer:  avl.NewTree(),
 	}
@@ -85,21 +130,25 @@ func key(id int) string {
 	return s
 }
 
-func (b *Book) subject(s string) *index {
-	if v := b.bySubject.Get(s); v != nil {
-		return v.(*index)
-	}
-	idx := &index{}
-	b.bySubject.Set(s, idx)
-	return idx
+// claimKey is unambiguous: issuer and subject are fixed-format (bech32 or
+// hex) and never contain '|'.
+func claimKey(issuer address, subject, claim string) string {
+	return string(issuer) + "|" + subject + "|" + claim
 }
 
-func (b *Book) issuer(a address) *index {
-	if v := b.byIssuer.Get(string(a)); v != nil {
+func getIndex(t *avl.Tree, k string) *index {
+	if v := t.Get(k); v != nil {
 		return v.(*index)
 	}
-	idx := &index{}
-	b.byIssuer.Set(string(a), idx)
+	return nil
+}
+
+func mustIndex(t *avl.Tree, k string) *index {
+	if idx := getIndex(t, k); idx != nil {
+		return idx
+	}
+	idx := newIndex()
+	t.Set(k, idx)
 	return idx
 }
 
@@ -123,16 +172,15 @@ func (b *Book) Record(caller address, hash, note string, height int64) (int, err
 	r := &Record{ID: b.lastRec, Hash: hash, Note: n, By: caller, Height: height}
 	b.records.Set(key(r.ID), r)
 	b.seen.Set(dk, r.ID)
-	s := b.subject(hash)
-	s.Records = append(s.Records, r.ID)
-	i := b.issuer(caller)
-	i.Records = append(i.Records, r.ID)
+	mustIndex(b.bySubject, hash).Records.add(r.ID, r)
+	mustIndex(b.byIssuer, string(caller)).Records.add(r.ID, r)
 	return r.ID, nil
 }
 
 // Attest stores issuer's claim about subject at height and returns its id.
 // An issuer cannot hold two active attestations with the same claim on the
-// same subject (revoke first, then attest again).
+// same subject (revoke first, then attest again). The check is one tree
+// lookup, not a scan.
 func (b *Book) Attest(issuer address, subject, claim string, height int64) (int, error) {
 	if !issuer.IsValid() {
 		return 0, ErrBadCaller
@@ -145,19 +193,16 @@ func (b *Book) Attest(issuer address, subject, claim string, height int64) (int,
 	if err != nil {
 		return 0, err
 	}
-	s := b.subject(subject)
-	for _, id := range s.Attests {
-		a := b.MustAttestation(id)
-		if a.Issuer == issuer && a.Claim == c && !a.Revoked {
-			return 0, ErrDuplicateClaim
-		}
+	ck := claimKey(issuer, subject, c)
+	if b.active.Has(ck) {
+		return 0, ErrDuplicateClaim
 	}
 	b.lastAtt++
 	a := &Attestation{ID: b.lastAtt, Issuer: issuer, Subject: subject, Kind: kind, Claim: c, Height: height}
 	b.attests.Set(key(a.ID), a)
-	s.Attests = append(s.Attests, a.ID)
-	i := b.issuer(issuer)
-	i.Attests = append(i.Attests, a.ID)
+	b.active.Set(ck, a.ID)
+	mustIndex(b.bySubject, subject).Attests.add(a.ID, a)
+	mustIndex(b.byIssuer, string(issuer)).Attests.add(a.ID, a)
 	return a.ID, nil
 }
 
@@ -176,6 +221,7 @@ func (b *Book) Revoke(caller address, id int, height int64) error {
 	}
 	a.Revoked = true
 	a.RevokedHeight = height
+	b.active.Remove(claimKey(a.Issuer, a.Subject, a.Claim))
 	b.revoked++
 	return nil
 }
@@ -198,67 +244,87 @@ func (b *Book) Attestation(id int) (*Attestation, bool) {
 	return v.(*Attestation), true
 }
 
-// MustAttestation is Attestation that panics on a missing id (internal indexes only).
-func (b *Book) MustAttestation(id int) *Attestation {
-	a, ok := b.Attestation(id)
-	if !ok {
-		panic("sealbook: index points at missing attestation")
-	}
-	return a
-}
-
-func (b *Book) recs(ids []int) []*Record {
-	out := make([]*Record, 0, len(ids))
-	for _, id := range ids {
-		if r, ok := b.Rec(id); ok {
-			out = append(out, r)
-		}
+func recs(vs []any) []*Record {
+	out := make([]*Record, len(vs))
+	for i, v := range vs {
+		out[i] = v.(*Record)
 	}
 	return out
 }
 
-func (b *Book) atts(ids []int) []*Attestation {
-	out := make([]*Attestation, 0, len(ids))
-	for _, id := range ids {
-		out = append(out, b.MustAttestation(id))
+func atts(vs []any) []*Attestation {
+	out := make([]*Attestation, len(vs))
+	for i, v := range vs {
+		out[i] = v.(*Attestation)
 	}
 	return out
 }
 
-// RecordsOf returns every record of hash, oldest first.
-func (b *Book) RecordsOf(hash string) []*Record {
-	if v := b.bySubject.Get(hash); v != nil {
-		return b.recs(v.(*index).Records)
+func (b *Book) subjectRecs(k string) *list {
+	if idx := getIndex(b.bySubject, k); idx != nil {
+		return idx.Records
 	}
 	return nil
 }
 
-// AttestationsAbout returns every attestation whose subject is s, oldest first.
-func (b *Book) AttestationsAbout(s string) []*Attestation {
-	if v := b.bySubject.Get(s); v != nil {
-		return b.atts(v.(*index).Attests)
+func (b *Book) subjectAtts(k string) *list {
+	if idx := getIndex(b.bySubject, k); idx != nil {
+		return idx.Attests
 	}
 	return nil
 }
 
-// AttestationsBy returns every attestation issued by a, oldest first.
-func (b *Book) AttestationsBy(a address) []*Attestation {
-	if v := b.byIssuer.Get(string(a)); v != nil {
-		return b.atts(v.(*index).Attests)
+func (b *Book) issuerRecs(a address) *list {
+	if idx := getIndex(b.byIssuer, string(a)); idx != nil {
+		return idx.Records
 	}
 	return nil
 }
 
-// RecordsBy returns every record made by a, oldest first.
-func (b *Book) RecordsBy(a address) []*Record {
-	if v := b.byIssuer.Get(string(a)); v != nil {
-		return b.recs(v.(*index).Records)
+func (b *Book) issuerAtts(a address) *list {
+	if idx := getIndex(b.byIssuer, string(a)); idx != nil {
+		return idx.Attests
 	}
 	return nil
 }
 
-// LatestRecords returns up to n records, newest first.
+// RecordsOf returns up to limit records of hash from offset, oldest first.
+func (b *Book) RecordsOf(hash string, offset, limit int) []*Record {
+	return recs(b.subjectRecs(hash).page(offset, limit))
+}
+
+// CountRecordsOf returns how many addresses recorded hash, in O(1).
+func (b *Book) CountRecordsOf(hash string) int { return b.subjectRecs(hash).size() }
+
+// AttestationsAbout returns up to limit attestations about s from offset, oldest first.
+func (b *Book) AttestationsAbout(s string, offset, limit int) []*Attestation {
+	return atts(b.subjectAtts(s).page(offset, limit))
+}
+
+// CountAttestationsAbout returns how many attestations name s as subject.
+func (b *Book) CountAttestationsAbout(s string) int { return b.subjectAtts(s).size() }
+
+// AttestationsBy returns up to limit attestations issued by a from offset, oldest first.
+func (b *Book) AttestationsBy(a address, offset, limit int) []*Attestation {
+	return atts(b.issuerAtts(a).page(offset, limit))
+}
+
+// CountAttestationsBy returns how many attestations a issued.
+func (b *Book) CountAttestationsBy(a address) int { return b.issuerAtts(a).size() }
+
+// RecordsBy returns up to limit records made by a from offset, oldest first.
+func (b *Book) RecordsBy(a address, offset, limit int) []*Record {
+	return recs(b.issuerRecs(a).page(offset, limit))
+}
+
+// CountRecordsBy returns how many records a made.
+func (b *Book) CountRecordsBy(a address) int { return b.issuerRecs(a).size() }
+
+// LatestRecords returns up to n (max MaxPage) records, newest first.
 func (b *Book) LatestRecords(n int) []*Record {
+	if n > MaxPage {
+		n = MaxPage
+	}
 	var out []*Record
 	for id := b.lastRec; id >= 1 && len(out) < n; id-- {
 		if r, ok := b.Rec(id); ok {
@@ -268,8 +334,11 @@ func (b *Book) LatestRecords(n int) []*Record {
 	return out
 }
 
-// LatestAttestations returns up to n attestations, newest first.
+// LatestAttestations returns up to n (max MaxPage) attestations, newest first.
 func (b *Book) LatestAttestations(n int) []*Attestation {
+	if n > MaxPage {
+		n = MaxPage
+	}
 	var out []*Attestation
 	for id := b.lastAtt; id >= 1 && len(out) < n; id-- {
 		if a, ok := b.Attestation(id); ok {

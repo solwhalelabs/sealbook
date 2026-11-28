@@ -5,7 +5,8 @@
 #   NS, GNOKEY_HOME, GNOKEY_PW_FILE   as in deploy.sh
 #   KEY=deployer                      first issuer
 #   KEY2=                             optional second key in the same keybase
-#   SUFFIX=sealbook                   realm path suffix
+#   SUFFIX=sealbook2                  realm path suffix
+#   GAS_FEE=30000ugnot                fee per call (30M gas wanted x 1ugnot/1000 gas)
 #   KEY2_ADDR=                        g1 address of KEY2 (required when KEY2 is set)
 #   REVOKE_ID=2                       attestation id to revoke (#2 on a fresh deployment)
 set -eu
@@ -17,7 +18,8 @@ KEY2="${KEY2:-}"
 KEY2_ADDR="${KEY2_ADDR:-}"
 [ -n "$KEY2" ] && [ -z "$KEY2_ADDR" ] && { echo "set KEY2_ADDR for KEY2" >&2; exit 1; }
 REVOKE_ID="${REVOKE_ID:-2}"
-SUFFIX="${SUFFIX:-sealbook}"
+SUFFIX="${SUFFIX:-sealbook2}"
+GAS_FEE="${GAS_FEE:-30000ugnot}"
 CHAIN="${CHAIN:-onyx-1}"
 REMOTE="${REMOTE:-https://rpc.onyx.testnets.gno.land:443}"
 [ "$CHAIN" = "gnoland-1" ] && { echo "refusing to run on mainnet" >&2; exit 1; }
@@ -29,36 +31,39 @@ tx() { # key func arg1 [arg2]
   echo "== $k $fn $a1 ${a2:+\"$a2\"}"
   if [ -n "$a2" ]; then
     gnokey maketx call -home "$HOME_DIR" -insecure-password-stdin -pkgpath "$REALM" -func "$fn" \
-      -args "$a1" -args "$a2" -gas-fee 1000000ugnot -gas-wanted 30000000 \
+      -args "$a1" -args "$a2" -gas-fee "$GAS_FEE" -gas-wanted 30000000 \
       -broadcast -chainid "$CHAIN" -remote "$REMOTE" "$k" < "$PW_FILE"
   else
     gnokey maketx call -home "$HOME_DIR" -insecure-password-stdin -pkgpath "$REALM" -func "$fn" \
-      -args "$a1" -gas-fee 1000000ugnot -gas-wanted 30000000 \
+      -args "$a1" -gas-fee "$GAS_FEE" -gas-wanted 30000000 \
       -broadcast -chainid "$CHAIN" -remote "$REMOTE" "$k" < "$PW_FILE"
   fi
 }
 
 sha() { sha256sum "$1" | cut -d' ' -f1; }
 
-LICENSE_H="$(sha LICENSE)"
-PKG_H="$(sha p/sealbook/book.gno)"
+VALIDATE_H="$(sha p/sealbook/validate.gno)"
+BOOK_H="$(sha p/sealbook/book.gno)"
 REALM_H="$(sha r/sealbook/sealbook.gno)"
+RENDER_H="$(sha r/sealbook/render.gno)"
 
-# 1-3: records of real files from this repo
-tx "$KEY" Record "$LICENSE_H" "Sealbook LICENSE (MIT, SolWhale Labs)"
-tx "$KEY" Record "$PKG_H" "p/sealbook/book.gno as deployed"
-tx "$KEY" Record "$REALM_H" "r/sealbook/sealbook.gno as deployed"
+# 1-4: seal all four deployed source files (deploy.sh sends them byte-for-byte)
+tx "$KEY" Record "$VALIDATE_H" "p/sealbook2 validate.gno as deployed"
+tx "$KEY" Record "$BOOK_H" "p/sealbook2 book.gno as deployed"
+tx "$KEY" Record "$REALM_H" "r/sealbook2 sealbook.gno as deployed"
+tx "$KEY" Record "$RENDER_H" "r/sealbook2 render.gno as deployed"
 
-# 4-5: attestations
-tx "$KEY" Attest "$PKG_H" "Deployed source of the Sealbook package"
+# 5-6: attestations
+tx "$KEY" Attest "$BOOK_H" "Deployed source of the Sealbook package"
 tx "$KEY" Attest "${KEY2_ADDR:-$NS}" "Demo attestation, to be revoked"
 
-# 6: revoke the demo attestation, so the pages show both VALID and REVOKED
+# 7: revoke the demo attestation, so the pages show both VALID and REVOKED
 tx "$KEY" Revoke "$REVOKE_ID"
 
-# optional second issuer: records the same LICENSE hash and vouches for the realm source
+# optional second issuer: independently records the realm source and vouches for it
+# (it needs about 2 testnet GNOT for storage deposits)
 if [ -n "$KEY2" ]; then
-  tx "$KEY2" Record "$LICENSE_H" "independent second record"
+  tx "$KEY2" Record "$REALM_H" "independent second record"
   tx "$KEY2" Attest "$REALM_H" "Reviewed: matches the repo"
 fi
 echo "Open https://onyx.testnets.gno.land/r/$NS/$SUFFIX"
