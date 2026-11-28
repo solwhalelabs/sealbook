@@ -29,11 +29,11 @@ tx() { # key func arg1 [arg2]
   echo "== $k $fn $a1 ${a2:+\"$a2\"}"
   if [ -n "$a2" ]; then
     gnokey maketx call -home "$HOME_DIR" -insecure-password-stdin -pkgpath "$REALM" -func "$fn" \
-      -args "$a1" -args "$a2" -gas-fee 1000000ugnot -gas-wanted 10000000 \
+      -args "$a1" -args "$a2" -gas-fee 1000000ugnot -gas-wanted 30000000 \
       -broadcast -chainid "$CHAIN" -remote "$REMOTE" "$k" < "$PW_FILE"
   else
     gnokey maketx call -home "$HOME_DIR" -insecure-password-stdin -pkgpath "$REALM" -func "$fn" \
-      -args "$a1" -gas-fee 1000000ugnot -gas-wanted 10000000 \
+      -args "$a1" -gas-fee 1000000ugnot -gas-wanted 30000000 \
       -broadcast -chainid "$CHAIN" -remote "$REMOTE" "$k" < "$PW_FILE"
   fi
 }
