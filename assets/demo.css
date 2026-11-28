@@ -1,0 +1,6 @@
+/* Demo video page. Kept in a file because the page CSP blocks inline styles. */
+.demo-page { padding: var(--s-7) 0 var(--s-8); }
+.demo-page h1 { font-size: clamp(1.8rem, 3vw + .6rem, 2.6rem); margin: 0 0 var(--s-3); }
+.demo-page .lead { margin: 0 0 var(--s-5); }
+.demo-page video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); background: #000; box-shadow: var(--shadow-md); margin: 0 0 var(--s-4); }
+.demo-page .actions { margin-top: var(--s-5); }
