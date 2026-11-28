@@ -1,19 +1,85 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sealbook demo – SolWhale Labs</title>
-<style>body{margin:0;background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif;text-align:center}main{max-width:960px;margin:0 auto;padding:24px}video{width:100%;height:auto;background:#000;border-radius:8px}a{color:#58a6ff}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9qDUuUyXBSQlMPOcTxhnt/8fXDiqZ6+1Ol5MFv71cZk='; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Sealbook demo video: file fingerprints on Gno.land testnet | SolWhale Labs</title>
+  <meta name="description" content="Watch a short screen recording of Sealbook, a SolWhale Labs demo that records file fingerprints on the Gno.land test network.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://solwhalelabs.com/sealbook/demo.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SolWhale Labs">
+  <meta property="og:title" content="Sealbook demo video: file fingerprints on Gno.land testnet | SolWhale Labs">
+  <meta property="og:description" content="Watch a short screen recording of Sealbook, a SolWhale Labs demo that records file fingerprints on the Gno.land test network.">
+  <meta property="og:url" content="https://solwhalelabs.com/sealbook/demo.html">
+  <meta property="og:image" content="https://solwhalelabs.com/sealbook/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sealbook: a notary stamp sealing a file fingerprint, drawn by SolWhale Labs.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sealbook demo video: file fingerprints on Gno.land testnet | SolWhale Labs">
+  <meta name="twitter:description" content="Watch a short screen recording of Sealbook, a SolWhale Labs demo that records file fingerprints on the Gno.land test network.">
+  <meta name="twitter:image" content="https://solwhalelabs.com/sealbook/assets/og.jpg">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <script src="assets/theme-init.js"></script>
+  <link rel="stylesheet" href="assets/swl.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"SolWhale Labs","url":"https://solwhalelabs.com/","logo":"https://solwhalelabs.com/favicon.png","email":"support@solwhalelabs.com","sameAs":["https://github.com/solwhalelabs","https://x.com/sks1578"],"@context":"https://schema.org"}]}</script>
 </head>
 <body>
-<main>
-<h1>Sealbook demo</h1>
-<video controls preload="metadata" playsinline poster="media/sealbook-thumbnail.png">
-<source src="media/sealbook-demo.mp4" type="video/mp4">
-Your browser can't play this video. <a href="media/sealbook-demo.mp4">Download the mp4</a>.
-</video>
-<p>By SolWhale Labs · <a href="https://github.com/solwhalelabs/sealbook">Source code on GitHub</a></p>
-</main>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="https://solwhalelabs.com/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-g1)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="./">Sealbook</a>
+        <a href="https://github.com/solwhalelabs/sealbook">GitHub</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch theme" hidden><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap wrap-narrow demo-page" aria-labelledby="hero-title">
+      <span class="badge-demo">Demo video &middot; Gno.land testnet</span>
+      <h1 id="hero-title">Sealbook demo video</h1>
+      <p class="lead">A short screen recording of Sealbook, the file fingerprint notary, running on the Gno.land test network.</p>
+      <video controls preload="metadata" playsinline width="1280" height="720" poster="media/sealbook-thumbnail.png" style="width:100%;height:auto;border-radius:16px;background:#000">
+        <source src="media/sealbook-demo.mp4" type="video/mp4">
+        Your browser can&rsquo;t play this video. <a href="media/sealbook-demo.mp4">Download the mp4</a>.
+      </video>
+      <p class="fine">Test network only. The coins in the demo have no value. <a href="media/sealbook-demo.mp4">Download the mp4</a>.</p>
+      <div class="actions"><a class="btn btn-primary" href="./">Back to Sealbook</a> <a class="btn btn-secondary" href="https://github.com/solwhalelabs/sealbook">Source code on GitHub</a></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-simple">
+        <a class="brand" href="https://solwhalelabs.com/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-gf)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="/sol-token-check/">Token Check</a>
+          <a href="/solwhale-watch/">SolWhale Watch scanner</a>
+          <a href="/autocall/">AutoCall</a>
+          <a href="/solwhale-watch-pay/">SolWhale Watch reports</a>
+          <a href="/#projects">Projects</a>
+          <a href="/#about">About</a>
+          <a href="https://github.com/solwhalelabs">GitHub</a>
+        </nav>
+        <p class="footer-contact">Questions? <a href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a></p>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 SolWhale Labs. Open-source tools under the MIT License.</p>
+        <p class="nfa">Not financial advice.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/theme-toggle.js" defer></script>
 </body>
 </html>

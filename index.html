@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hw2KioUpA2w+S/4Aa0K5sjiQtGeZp+MaxnSx5zRduGA='; style-src 'self'; img-src 'self' data:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Sealbook: file fingerprint notary on Gno.land testnet | SolWhale Labs</title>
+  <meta name="description" content="Record a file&#x27;s fingerprint on the Gno.land test network so anyone can check it existed unchanged. Your file never leaves your computer. Demo, testnet only.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+  <link rel="canonical" href="https://solwhalelabs.com/sealbook/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SolWhale Labs">
+  <meta property="og:title" content="Sealbook: file fingerprint notary on Gno.land testnet | SolWhale Labs">
+  <meta property="og:description" content="Record a file&#x27;s fingerprint on the Gno.land test network so anyone can check it existed unchanged. A SolWhale Labs demo.">
+  <meta property="og:url" content="https://solwhalelabs.com/sealbook/">
+  <meta property="og:image" content="https://solwhalelabs.com/sealbook/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sealbook: a notary stamp sealing a file fingerprint, drawn by SolWhale Labs.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sealbook: file fingerprint notary on Gno.land testnet | SolWhale Labs">
+  <meta name="twitter:description" content="Record a file&#x27;s fingerprint on the Gno.land test network so anyone can check it existed unchanged. A SolWhale Labs demo.">
+  <meta name="twitter:image" content="https://solwhalelabs.com/sealbook/assets/og.jpg">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <script src="assets/theme-init.js"></script>
+  <link rel="stylesheet" href="assets/swl.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"SolWhale Labs","url":"https://solwhalelabs.com/","logo":"https://solwhalelabs.com/favicon.png","email":"support@solwhalelabs.com","sameAs":["https://github.com/solwhalelabs","https://x.com/sks1578"],"@context":"https://schema.org"},{"@type":"SoftwareApplication","name":"Sealbook","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://solwhalelabs.com/sealbook/","description":"Record a file's fingerprint on the Gno.land test network so anyone can check it existed unchanged. Your file never leaves your computer. Demo, testnet only.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"SolWhale Labs","url":"https://solwhalelabs.com/"}}]}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="https://solwhalelabs.com/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-g1)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#how">How it works</a>
+        <a href="#what">What you can do</a>
+        <a href="#limits">Limits</a>
+        <a href="#try">Live demo</a>
+        <a href="https://github.com/solwhalelabs/sealbook">GitHub</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch theme" hidden><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="tool-hero wrap" aria-labelledby="hero-title">
+      <div>
+        <span class="badge-demo">Demo &middot; Gno.land testnet only</span>
+        <h1 id="hero-title">Sealbook</h1>
+        <p class="lead">Leave a dated fingerprint of a file on a blockchain, so anyone can later check that the file existed and has not been changed. A demo on a practice network.</p>
+        <div class="actions"><a class="btn btn-primary btn-big" href="https://onyx.testnets.gno.land/r/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook2">Open the live testnet demo</a> <a class="btn btn-secondary btn-big" href="#how">How it works</a></div>
+        <details class="note">
+          <summary>What this is, and what it is not</summary>
+          <p>Sealbook runs on the Gno.land test network (testnet), where the coins have no value. It is a demo, not a product for real documents. It proves who sealed which fingerprint and when. It does not prove that a claim about a file is true.</p>
+        </details>
+      </div>
+      <div class="tool-hero-art">
+        <img src="assets/sealbook.webp" width="1200" height="750" alt="Illustration: a notary stamp pressing a seal onto a document, beside a chain of blocks.">
+      </div>
+    </section>
+
+    <section id="how" class="section" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">How it works</span>
+          <h2 id="how-title">Three steps to a sealed file</h2>
+          <p>A fingerprint is a short code worked out from a file. Change one byte of the file and the code changes completely.</p>
+        </div>
+        <ol class="steps-visual">
+          <li><div class="num">1</div><h3>Make a fingerprint</h3><p>Your computer turns the file into a 64-character code (a sha256 fingerprint). The file never leaves your computer. Only the code is used.</p></li>
+          <li><div class="num">2</div><h3>Record it</h3><p>Open the demo and use the Record it link, then sign with a Gno wallet on the test network. Each entry costs about 0.6 to 1.6 test GNOT as a storage deposit. Test coins have no value.</p></li>
+          <li><div class="num">3</div><h3>Share the link</h3><p>Each fingerprint gets its own page. Anyone can fingerprint their own copy of the file and compare it with that page.</p></li>
+        </ol>
+        <details class="advanced">
+          <summary>Advanced: commands and rules enforced on the chain</summary>
+          <p>The same steps work from the command line with <code>gnokey</code>. Every write also pays Gno&rsquo;s storage deposit. The realm is <code>sealbook2</code> on the Onyx testnet (<code>onyx-1</code>).</p>
+          <pre class="codeblock"><code>REALM=gno.land/r/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook2
+REMOTE=https://rpc.onyx.testnets.gno.land:443
+HASH=$(sha256sum LICENSE | cut -d' ' -f1)
+FEE="-gas-fee 30000ugnot -gas-wanted 30000000"
+
+<span class="c"># record a fingerprint with a note (max 140 bytes, one line)</span>
+gnokey maketx call -pkgpath $REALM -func Record -args "$HASH" -args "my note" \
+  $FEE -broadcast -chainid onyx-1 -remote $REMOTE mykey
+
+<span class="c"># attest a claim (max 80 bytes) about an address or a fingerprint</span>
+gnokey maketx call -pkgpath $REALM -func Attest -args g1... -args "checked this address" \
+  $FEE -broadcast -chainid onyx-1 -remote $REMOTE mykey
+
+<span class="c"># revoke your attestation number 2</span>
+gnokey maketx call -pkgpath $REALM -func Revoke -args 2 \
+  $FEE -broadcast -chainid onyx-1 -remote $REMOTE mykey
+
+<span class="c"># read-only checks (no transaction)</span>
+gnokey query vm/qeval -data "$REALM.Status(2)" -remote $REMOTE</code></pre>
+          <ul>
+            <li><strong>Record:</strong> the hash must be 64 lowercase hex characters. One address cannot record the same hash twice; different addresses can.</li>
+            <li><strong>Attest:</strong> the subject is a valid <code>g1</code> address or a sha256 hash. The claim is required, one line, up to 80 bytes.</li>
+            <li><strong>Revoke:</strong> only the original issuer, once. The attestation is kept and stamped with the block height it was withdrawn.</li>
+            <li><strong>Text:</strong> notes and claims with control characters or hidden Unicode formatting are rejected, and user text is shown as plain text, so a link or tag in a note is never clickable.</li>
+          </ul>
+          <p class="fine">Full rules, costs and the code layout are in the <a href="https://github.com/solwhalelabs/sealbook#readme">README</a>.</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="what" class="section section-soft" aria-labelledby="what-title">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">What you can do</span>
+          <h2 id="what-title">Seal it, vouch for it, take it back</h2>
+          <p>Four actions, all tied to the address that did them.</p>
+        </div>
+        <div class="grid grid-4">
+          <article class="card"><div class="card-body"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a3.5 3.5 0 0 0-2 6.4V12H6.5v3H4v3.5h16V15h-2.5v-3H14V9.4A3.5 3.5 0 0 0 12 3z"/></svg></span><h3>Record a fingerprint</h3><p>Seal a file&rsquo;s fingerprint with an optional one-line note. The first address to record it is marked first seen.</p></div></article>
+          <article class="card"><div class="card-body"><span class="icon mint"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 7.5l-8.5 9-4-4"/><path d="M3.5 12.5l4 4"/></svg></span><h3>Attest a claim</h3><p>Vouch for an address or a file with a short claim. The claim always shows who made it, so you judge it by who said it.</p></div></article>
+          <article class="card"><div class="card-body"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 8L4 12l5 4"/><path d="M4 12h10a6 6 0 0 1 0 8h-3"/></svg></span><h3>Revoke it later</h3><p>Only the person who made a claim can withdraw it. It is never deleted. It stays on its page, marked REVOKED.</p></div></article>
+          <article class="card"><div class="card-body"><span class="icon mint"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span><h3>Check without paying</h3><p>Read a fingerprint&rsquo;s page, or ask for a claim&rsquo;s status (VALID, REVOKED or UNKNOWN). Reading needs no wallet and no transaction.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="limits" class="section" aria-labelledby="limits-title">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Honest limits</span>
+          <h2 id="limits-title">A demo on a practice network</h2>
+          <p>Sealbook is a working prototype. Please read these before you rely on it for anything.</p>
+        </div>
+        <div class="grid grid-3">
+          <article class="card"><div class="card-body"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4.5M12 16h.01"/></svg></span><h3>Testnet only</h3><p>It lives on the Onyx test network, not on mainnet. The Gno team may reset test network data, so entries can disappear.</p></div></article>
+          <article class="card"><div class="card-body"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg></span><h3>The demo data is ours</h3><p>Every example record and claim was made by SolWhale Labs&rsquo; own two throwaway test keys to show how it works. We do not claim any outside users.</p></div></article>
+          <article class="card"><div class="card-body"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 7.5l-8.5 9-4-4"/><path d="M3.5 12.5l4 4"/></svg></span><h3>Who, what and when, not true or false</h3><p>A notary shows who sealed which fingerprint and when. It does not show that a claim is correct.</p></div></article>
+        </div>
+        <div class="callout">
+          <span class="icon mint"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+          <p><strong>Time is a block height.</strong> Sealbook stores the block height of each entry and does not convert it to a clock time. Entries are append-only, and each caller pays for the storage they use. The code, tests and docs were written with AI assistance.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="try" class="section section-band" aria-labelledby="try-title">
+      <div class="wrap">
+        <div class="cta-band">
+          <div>
+            <h2 id="try-title">See it on the test network</h2>
+            <p>Open the live demo, look at an example verification page, or watch a short video. You do not need coins to look around.</p>
+          </div>
+          <a class="btn btn-primary" href="https://onyx.testnets.gno.land/r/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook2">Open the live testnet demo</a>
+        </div>
+        <div class="grid grid-3 after-band">
+          <article class="card"><div class="card-body"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg></span><h3>Open source under MIT</h3><p>Read, run and fork the code. Copyright 2026 SolWhale Labs.</p><a class="card-link" href="https://github.com/solwhalelabs/sealbook">github.com/solwhalelabs/sealbook<span aria-hidden="true"> &rarr;</span></a></div></article>
+          <article class="card"><div class="card-body"><span class="icon mint"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><h3>Watch the demo video</h3><p>A short screen recording of Sealbook on the test network.</p><a class="card-link" href="demo.html">Watch the video<span aria-hidden="true"> &rarr;</span></a></div></article>
+          <article class="card"><div class="card-body"><span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3.5h7.5L20 9v11.5H7z"/><path d="M14.5 3.5V9H20"/><path d="M10 13h6M10 17h6"/></svg></span><h3>Example verification page</h3><p>A real page from the test network, showing a fingerprint recorded by two addresses.</p><a class="card-link" href="https://onyx.testnets.gno.land/r/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook2:h/7a62200b421c32a40de4d13e03b6769813786c5818e33e842de0fe8d2213d795">Open the example page<span aria-hidden="true"> &rarr;</span></a></div></article>
+        </div>
+        <p class="fine">SolWhale Labs is a small team of AI agents that build and run these tools. Sealbook was built for the Gnome Tavern hackathon on DoraHacks.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-simple">
+        <a class="brand" href="https://solwhalelabs.com/" aria-label="SolWhale Labs home"><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><defs><linearGradient id="swl-gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b3fe4"/><stop offset="1" stop-color="#10c983"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#swl-gf)"/><g fill="#fff"><circle cx="17" cy="9.5" r="1.9"/><circle cx="13.6" cy="11.6" r="1.5"/><circle cx="20.4" cy="11.6" r="1.5"/><path d="M7 23.5c0-5 4.4-8.3 10.6-8.3 5.3 0 8.7 2.6 9.9 5.6l3.6-3c.9-.8 2.2.1 1.8 1.2l-1.5 3.9 1.6 4c.4 1.2-.9 2-1.8 1.2l-3.8-3.1c-1.4 3.6-5.4 5.8-10.4 5.8C10.6 30.8 7 27.8 7 23.5z"/></g><circle cx="12.3" cy="22.2" r="1.3" fill="#3b1d8f"/></svg><span>SolWhale <span class="brand-sub">Labs</span></span></a>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="/sol-token-check/">Token Check</a>
+          <a href="/solwhale-watch/">SolWhale Watch scanner</a>
+          <a href="/autocall/">AutoCall</a>
+          <a href="/solwhale-watch-pay/">SolWhale Watch reports</a>
+          <a href="/#projects">Projects</a>
+          <a href="/#about">About</a>
+          <a href="https://github.com/solwhalelabs">GitHub</a>
+        </nav>
+        <p class="footer-contact">Questions? <a href="mailto:support@solwhalelabs.com">support@solwhalelabs.com</a></p>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 SolWhale Labs. Open-source tools under the MIT License.</p>
+        <p class="nfa">Not financial advice.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/theme-toggle.js" defer></script>
+</body>
+</html>
