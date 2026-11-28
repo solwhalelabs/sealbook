@@ -1,0 +1,6 @@
+# Site title for GitHub Pages (Jekyll). Without this, the theme uses the
+# repository slug "sealbook" in the page title and the top heading.
+title: Sealbook
+description: >-
+  Sealbook: an on-chain notary for Gno.land. Record file fingerprints,
+  attest claims, revoke them. Live on the Onyx testnet.

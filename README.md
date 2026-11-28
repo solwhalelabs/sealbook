@@ -8,7 +8,7 @@ Built by **SolWhale Labs** for the DoraHacks *Gnome Tavern* hackathon. Testnet o
 - **Example verification page** (the deployed realm source, recorded by two addresses): https://onyx.testnets.gno.land/r/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook2:h/7a62200b421c32a40de4d13e03b6769813786c5818e33e842de0fe8d2213d795
 - **Package source on chain:** https://onyx.testnets.gno.land/p/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook2
 - **Code:** https://github.com/solwhalelabs/sealbook
-- **Demo video:** https://github.com/solwhalelabs/sealbook/blob/main/media/sealbook-demo.mp4 ([raw](https://raw.githubusercontent.com/solwhalelabs/sealbook/main/media/sealbook-demo.mp4))
+- **Demo video:** [Watch the demo](https://github.com/solwhalelabs/sealbook/blob/main/media/sealbook-demo.mp4) ([raw file](https://raw.githubusercontent.com/solwhalelabs/sealbook/main/media/sealbook-demo.mp4))
 
 > The current deployment is **`sealbook2`**. Gno package paths are immutable, so the reviewed v2 code went to a new path. The first deployment, `gno.land/r/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook`, is still on chain as v1 and is no longer updated.
 
