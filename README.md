@@ -8,6 +8,7 @@ Built by **SolWhale Labs** for the DoraHacks *Gnome Tavern* hackathon. Testnet o
 - **Example verification page** (the deployed realm source, recorded by two addresses): https://onyx.testnets.gno.land/r/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook2:h/7a62200b421c32a40de4d13e03b6769813786c5818e33e842de0fe8d2213d795
 - **Package source on chain:** https://onyx.testnets.gno.land/p/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook2
 - **Code:** https://github.com/solwhalelabs/sealbook
+- **Demo video:** https://github.com/solwhalelabs/sealbook/blob/main/media/sealbook-demo.mp4 ([raw](https://raw.githubusercontent.com/solwhalelabs/sealbook/main/media/sealbook-demo.mp4))
 
 > The current deployment is **`sealbook2`**. Gno package paths are immutable, so the reviewed v2 code went to a new path. The first deployment, `gno.land/r/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook`, is still on chain as v1 and is no longer updated.
 
@@ -96,7 +97,21 @@ The package takes the caller and block height as arguments, so every rule can be
 - Every lookup and write is O(log n) in avl trees. The duplicate-claim check is one lookup in an `issuer|subject|claim` tree of active claims, not a scan. Counts are O(1) tree sizes, so `RecordCount` doesn't build a list.
 - Every list on a page is capped: 5 on the home page, 20 per page on `h/` and `i/`, and the package never returns more than 50. A page therefore costs about the same however many entries a fingerprint or address has, and spamming one subject can't make its page or `Attest` unusable.
 - **Storage grows with every entry, and the caller pays for it.** Gno charges a storage deposit of 100 ugnot per byte on Onyx. In the v2 demo, each record added about 15 KB (about 1.5 testnet GNOT, including a second record of an existing fingerprint). An attestation added 6 to 15 KB: 15 KB when it was the first entry about a subject, about 6 to 8 KB on a subject that already had entries. A revoke freed about 2 KB. Spam therefore costs the spammer, but the state is append-only and never pruned. Records and attestations are permanent by design.
-- Gas per call was 6 to 14 M in the demo and rose as the trees filled. A Record took 8.6 M on an empty realm, and simulated Records took 13 to 15.6 M once there were 5 records. This hasn't been load-tested beyond the demo. Cutting the per-entry storage, for example by creating per-subject lists lazily, is the main planned optimisation.
+- Gas per call was 6 to 14 M in the demo and rose as the trees filled. A Record took 8.6 M on an empty realm, and simulated Records took 13 to 15.6 M once there were 5 records. This hasn't been load-tested beyond the demo. The cause and the planned cuts are in *Gas / storage roadmap* below.
+
+### Gas / storage roadmap
+
+Gas grows with the number of objects written, not with scans: lookups stay O(log n). Two structural costs in the current code:
+
+- `newIndex()` (`book.gno:98`, used at 146–153) always allocates two trees (Records and Attests). The first entry for a new hash or issuer therefore also persists an empty sibling tree, which matches the ~15 KB first-entry storage seen in the demo.
+- Each `Record` is `Set` into three trees (`book.gno:173-176`: the primary records tree, the per-subject list, and the per-issuer list). avl trees are copy-on-write, so a write path-copies nodes. Each node is a realm object, which is why on-chain gas is much higher than `gno test`.
+
+Planned cuts, not implemented in the deployed v2 (Gno package paths are immutable):
+
+1. Create the per-subject and per-issuer lists lazily, on first add.
+2. Store only padded ids in the secondary lists and look up the full record in the primary tree.
+3. Use one tree per index (or one global tree) with prefixed keys such as `r/`+id and `a/`+id, instead of two trees per subject or issuer. This is the largest expected saving.
+4. Keep sanitising off the write path (it only needs to run when a page is rendered).
 
 ## Tests
 
@@ -123,7 +138,7 @@ gno test -v ./p/sealbook ./r/sealbook
 
 ## Live on Onyx (v2, `sealbook2`)
 
-Deployed from `deployer` = `g16h3jj82mgycwmj4q723gc76asm62emayf0uarq`, a throwaway testnet key. A second throwaway key, `issuer2` = `g1x0ahsxng03gr9xegqmm3tl6kauwc4rkgfhpcj6`, acts as a second, independent issuer. Fees were 50,000 ugnot per addpkg and 30,000 ugnot per call (0.05 and 0.03 GNOT), plus each call's storage deposit.
+Deployed from `deployer` = `g16h3jj82mgycwmj4q723gc76asm62emayf0uarq`, a throwaway testnet key. A second throwaway key, `issuer2` = `g1x0ahsxng03gr9xegqmm3tl6kauwc4rkgfhpcj6`, is used as a second address (our own second test key) so the pages can show two records of the same file. Both signing keys belong to SolWhale Labs; no outside issuer is claimed. The on-chain note text `independent second record` was written by us and cannot be changed, because chain data is immutable. Fees were 50,000 ugnot per addpkg and 30,000 ugnot per call (0.05 and 0.03 GNOT), plus each call's storage deposit.
 
 | Step | Height | Tx hash (base64) | Tx (RPC) |
 |---|---:|---|---|
@@ -163,7 +178,7 @@ export GNOKEY_HOME=/path/to/keybase   # gnokey home holding KEY
 export GNOKEY_PW_FILE=/path/to/pw     # password file (keep it out of the repo)
 export KEY=deployer
 ./scripts/deploy.sh                   # addpkg p, then r; SUFFIX defaults to the gnomod path (sealbook2)
-KEY2=issuer2 KEY2_ADDR=g1... ./scripts/demo.sh   # 4 records, 2 attestations, 1 revoke, plus the optional second issuer
+KEY2=issuer2 KEY2_ADDR=g1... ./scripts/demo.sh   # 4 records, 2 attestations, 1 revoke, plus the optional second test key
 ```
 
 For a new `NS` or `SUFFIX`, `deploy.sh` rewrites the module paths, package names and the realm's import in a temporary copy. With the defaults it's a no-op, so the deployed bytes equal the repo. Both scripts default to `onyx-1` and refuse `gnoland-1` (mainnet).

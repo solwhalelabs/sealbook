@@ -56,5 +56,6 @@ Gno (gno v1.8, `cur realm` crossing functions), Gno.land Onyx testnet (`onyx-1`,
 - Live realm: https://onyx.testnets.gno.land/r/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook2
 - Package: https://onyx.testnets.gno.land/p/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook2
 - Code repository: https://github.com/solwhalelabs/sealbook
-- Demo video: _to be added_
+- Demo video: https://github.com/solwhalelabs/sealbook/blob/main/media/sealbook-demo.mp4
+- Demo video (raw): https://raw.githubusercontent.com/solwhalelabs/sealbook/main/media/sealbook-demo.mp4
 - Team: SolWhale Labs
