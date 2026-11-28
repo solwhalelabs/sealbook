@@ -32,7 +32,7 @@ Sealbook is a notary realm on Gno.land. Record a file's sha256 fingerprint with 
 - A VALID attestation: https://onyx.testnets.gno.land/r/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook:a/1 · a REVOKED one: https://onyx.testnets.gno.land/r/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook:a/2
 - Package: https://onyx.testnets.gno.land/p/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook
 
-Sealbook notarises its own code: the fingerprints of the deployed package and realm sources are recorded and attested in Sealbook itself.
+Sealbook notarises its own code: two of its own source files, book.gno and sealbook.gno, are recorded and attested in Sealbook itself (along with the LICENSE).
 
 **What's different.** There are no tokens or payments. It's a public good about provenance and accountability. Revocation is explicit and permanent, not deletion. Pages are designed for people, not explorers: one link per file you can hand to anyone, who can re-hash their copy and compare.
 
@@ -46,6 +46,6 @@ Gno (gno v1.8, `cur realm` crossing functions), Gno.land Onyx testnet (`onyx-1`,
 
 - Live realm: https://onyx.testnets.gno.land/r/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook
 - Package: https://onyx.testnets.gno.land/p/g16h3jj82mgycwmj4q723gc76asm62emayf0uarq/sealbook
-- Code repository: _to be added when the public repo is published (planned: github.com/solwhalelabs/sealbook)_
+- Code repository: https://github.com/solwhalelabs/sealbook
 - Demo video: _to be added_
 - Team: SolWhale Labs
